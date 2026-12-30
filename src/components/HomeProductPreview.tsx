@@ -129,7 +129,7 @@ export function HomeProductPreview({
         className={cn(
           'w-full overflow-hidden',
           pinEnabled
-            ? 'sticky top-0 flex h-[100svh] flex-col justify-between pb-10 pt-24'
+            ? 'sticky top-0 flex h-[100svh] flex-col justify-between pb-6 pt-20'
             : 'py-24 lg:py-32'
         )}
       >
@@ -143,9 +143,9 @@ export function HomeProductPreview({
               </p>
               <WordReveal
                 text={title}
-                className="mt-3 font-serif text-3xl font-light leading-[1.06] tracking-[-0.015em] text-ivory sm:text-5xl lg:text-[3.35rem]"
+                className="mt-2 font-serif text-3xl font-light leading-[1.05] tracking-[-0.015em] text-ivory sm:text-5xl lg:text-[2.95rem]"
               />
-              <p className="mt-3 max-w-xl text-sm leading-relaxed text-sage sm:text-[0.95rem]">
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-sage">
                 {body}
               </p>
             </div>
@@ -164,14 +164,14 @@ export function HomeProductPreview({
             whileInView={{ scaleX: 1 }}
             viewport={{ once: true, amount: 0.5 }}
             transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-6 h-[1px] w-full origin-left bg-gradient-to-r from-gold/70 via-ivory/20 to-transparent"
+            className="mt-4 h-[1px] w-full origin-left bg-gradient-to-r from-gold/70 via-ivory/20 to-transparent"
           />
         </div>
 
         {/* DESKTOP: Pinned 3D Horizontal Perspective Track */}
         {pinEnabled ? (
           <div
-            className="relative z-10 flex flex-1 items-center justify-center overflow-hidden"
+            className="relative z-10 flex flex-1 items-center justify-center overflow-visible py-6"
             style={{ perspective: '1400px' }}
           >
             {products.map((product, idx) => {
@@ -214,7 +214,7 @@ export function HomeProductPreview({
                   )}
                 >
                   {/* Independent Image Parallax Window */}
-                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-obsidian">
+                  <div className="relative aspect-[16/9] w-full overflow-hidden bg-obsidian">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={product.imageUrl}
@@ -234,10 +234,10 @@ export function HomeProductPreview({
                   </div>
 
                   {/* Card Body */}
-                  <div className="flex flex-1 flex-col p-6">
+                  <div className="flex flex-1 flex-col p-5">
                     <h3
                       className={cn(
-                        'font-serif text-2xl font-medium leading-snug transition-colors duration-300',
+                        'font-serif text-[1.4rem] font-medium leading-snug transition-colors duration-300',
                         isFocused
                           ? 'text-gold'
                           : 'text-ivory group-hover:text-gold'
@@ -245,11 +245,11 @@ export function HomeProductPreview({
                     >
                       {getLocalized(product.name, locale)}
                     </h3>
-                    <p className="mt-2.5 line-clamp-2 flex-1 text-sm leading-relaxed text-sage">
+                    <p className="mt-2 line-clamp-2 flex-1 text-xs leading-relaxed text-sage">
                       {getLocalized(product.shortSummary, locale)}
                     </p>
 
-                    <div className="mt-5 flex items-center justify-between border-t border-ivory/10 pt-4">
+                    <div className="mt-4 flex items-center justify-between border-t border-ivory/10 pt-3">
                       <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold">
                         {t('viewDetails')}
                       </span>
