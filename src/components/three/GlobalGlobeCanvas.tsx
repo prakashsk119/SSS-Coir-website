@@ -27,6 +27,9 @@ const CAMERA_FOV = 34;
 // Exact distance so diameter (3.0) + subtle rim occupies ~78% of the 1:1 canvas
 const CAMERA_FIT_DISTANCE = 6.35;
 const CAMERA_ENTRY_DISTANCE = 7.4;
+// One full west-to-east rotation every 60 seconds (frame-rate independent)
+const EARTH_ROTATION_RAD_PER_SEC = (Math.PI * 2) / 60;
+const RESUME_DELAY_SEC = 3;
 
 /**
  * Exact Three.js SphereGeometry UV-aligned geographic projection:
@@ -330,19 +333,35 @@ function PollachiMarker({
 
 function EarthSceneContent({
   inView,
+  reducedMotion,
+  isMarkerHovered,
   destinations,
   onMarkerHover,
   onMarkerClick,
 }: {
   inView: boolean;
+  reducedMotion: boolean;
+  isMarkerHovered: boolean;
   destinations: VerifiedExportDestination[];
   onMarkerHover: (hovered: boolean) => void;
   onMarkerClick: () => void;
 }) {
   const { camera, gl } = useThree();
+  const earthGroupRef = useRef<THREE.Group>(null);
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
-  const lastInteractRef = useRef<number>(0);
+  const isDraggingRef = useRef(false);
+  const markerHoveredRef = useRef(false);
+  const lastInteractRef = useRef<number>(-Infinity);
+  const rotSpeedFactorRef = useRef(1);
   const enteredRef = useRef(false);
+
+  useEffect(() => {
+    const wasHovered = markerHoveredRef.current;
+    markerHoveredRef.current = isMarkerHovered;
+    if (wasHovered && !isMarkerHovered) {
+      lastInteractRef.current = performance.now();
+    }
+  }, [isMarkerHovered]);
 
   const [textures, setTextures] = useState<{
     colorMap: THREE.CanvasTexture;
@@ -415,18 +434,39 @@ function EarthSceneContent({
 
   useFrame((_, delta) => {
     if (!inView) return;
+    const clampedDelta = Math.min(delta, 0.1);
 
     if (!enteredRef.current) {
-      camera.position.lerp(targetCam, Math.min(1, delta * 2.4));
+      camera.position.lerp(targetCam, Math.min(1, clampedDelta * 2.4));
       if (camera.position.distanceTo(targetCam) < 0.04) {
         enteredRef.current = true;
       }
     }
 
     if (controlsRef.current) {
-      const idleSec = (performance.now() - lastInteractRef.current) / 1000;
-      controlsRef.current.autoRotate = idleSec > 2.6;
       controlsRef.current.update();
+    }
+
+    // Frame-rate-independent west-to-east rotation (1 revolution / 60s)
+    // Pauses during drag or Pollachi marker hover; resumes smoothly 3s after end
+    if (earthGroupRef.current && !reducedMotion) {
+      const idleSec = (performance.now() - lastInteractRef.current) / 1000;
+      const shouldRotate =
+        !isDraggingRef.current &&
+        !markerHoveredRef.current &&
+        idleSec >= RESUME_DELAY_SEC;
+
+      const targetFactor = shouldRotate ? 1 : 0;
+      rotSpeedFactorRef.current = THREE.MathUtils.lerp(
+        rotSpeedFactorRef.current,
+        targetFactor,
+        Math.min(1, clampedDelta * 3.5)
+      );
+
+      if (rotSpeedFactorRef.current > 0.002) {
+        earthGroupRef.current.rotation.y +=
+          EARTH_ROTATION_RAD_PER_SEC * clampedDelta * rotSpeedFactorRef.current;
+      }
     }
   });
 
@@ -437,7 +477,7 @@ function EarthSceneContent({
       <directionalLight position={[5, 4, 5]} intensity={1.15} color="#FFF4DC" />
       <directionalLight position={[-5, -2, -4]} intensity={0.45} color="#A6B5AB" />
 
-      <group>
+      <group ref={earthGroupRef}>
         {/* Geographically accurate 3D Earth sphere (fully visible, matte-balanced) */}
         <mesh>
           <sphereGeometry args={[EARTH_RADIUS, 64, 64]} />
@@ -512,13 +552,14 @@ function EarthSceneContent({
         dampingFactor={0.06}
         minDistance={5.6}
         maxDistance={8.0}
-        autoRotate
-        autoRotateSpeed={0.32}
+        autoRotate={false}
         onStart={() => {
           enteredRef.current = true;
+          isDraggingRef.current = true;
           lastInteractRef.current = performance.now();
         }}
         onEnd={() => {
+          isDraggingRef.current = false;
           lastInteractRef.current = performance.now();
         }}
       />
@@ -548,10 +589,14 @@ export function GlobalGlobeCanvas({
   const wrapRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [inView, setInView] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
   const [markerHovered, setMarkerHovered] = useState(false);
   const [markerPinned, setMarkerPinned] = useState(false);
 
   useEffect(() => {
+    setReducedMotion(
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
     try {
       const c = document.createElement('canvas');
       if (c.getContext('webgl2') || c.getContext('webgl')) setReady(true);
@@ -610,6 +655,8 @@ export function GlobalGlobeCanvas({
             >
               <EarthSceneContent
                 inView={inView}
+                reducedMotion={reducedMotion}
+                isMarkerHovered={markerHovered}
                 destinations={destinations}
                 onMarkerHover={setMarkerHovered}
                 onMarkerClick={() => setMarkerPinned((v) => !v)}

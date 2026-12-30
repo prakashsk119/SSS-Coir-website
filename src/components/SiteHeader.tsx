@@ -314,10 +314,10 @@ export function SiteHeader({
             </AnimatePresence>
           </div>
 
-          <MagneticButton className="hidden sm:inline-block" strength={0.22}>
+          <MagneticButton className="hidden sm:inline-block">
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 rounded-full bg-gold px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-obsidian transition-colors duration-300 hover:bg-gold-300"
+              className="btn-gold !px-5 !py-2.5 !text-[11px]"
             >
               <span>{t('requestQuote')}</span>
               <ArrowUpRight className="h-3.5 w-3.5" />

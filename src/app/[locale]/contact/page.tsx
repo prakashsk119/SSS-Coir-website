@@ -91,7 +91,7 @@ export default async function ContactPage({
                       )}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-5 inline-flex items-center gap-2 rounded-full bg-gold px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-obsidian transition-colors hover:bg-gold-300"
+                      className="btn-gold mt-5 !px-5 !py-2.5 !text-[11px]"
                     >
                       <span>{t('chatWhatsApp')}</span>
                       <ArrowUpRight className="h-3.5 w-3.5" />

@@ -33,7 +33,22 @@ export function SmoothScrollProvider({
     gsap.ticker.add(onTick);
     gsap.ticker.lagSmoothing(0);
 
+    // Smooth Lenis scrolling for internal anchor links (e.g., href="#story")
+    const onAnchorClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      const anchor = target?.closest('a[href^="#"]') as HTMLAnchorElement | null;
+      if (!anchor) return;
+      const href = anchor.getAttribute('href');
+      if (!href || href === '#') return;
+      const dest = document.querySelector(href) as HTMLElement | null;
+      if (!dest) return;
+      e.preventDefault();
+      lenis.scrollTo(dest, { offset: -20, duration: 1.05 });
+    };
+    document.addEventListener('click', onAnchorClick);
+
     return () => {
+      document.removeEventListener('click', onAnchorClick);
       gsap.ticker.remove(onTick);
       lenis.destroy();
     };
