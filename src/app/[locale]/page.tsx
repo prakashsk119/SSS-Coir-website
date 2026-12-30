@@ -58,42 +58,14 @@ export default async function HomePage({
       {/* 2. Scroll-linked Material Story (Deep Emerald #102E23) */}
       <HomeStorySection section={storySection} />
 
-      {/* 3. Product Preview (Obsidian #071A14) */}
-      <section className="relative border-t border-ivory/10 bg-obsidian py-28 lg:py-36">
-        <div className="editorial-container">
-          <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-            <Reveal className="max-w-2xl">
-              <p className="eyebrow-light">
-                <span className="h-[1px] w-8 bg-gold" />
-                <span>{t('previewEyebrow')}</span>
-              </p>
-              <WordReveal
-                text={t('previewTitle')}
-                className="mt-5 font-serif text-4xl font-light leading-[1.06] tracking-[-0.015em] text-ivory sm:text-6xl"
-              />
-              <p className="mt-5 text-base leading-relaxed text-sage">
-                {t('previewBody')}
-              </p>
-            </Reveal>
-
-            <Reveal delay={0.1}>
-              <MagneticButton>
-                <Link href="/products" className="btn-outline-light">
-                  <span>Explore All Products</span>
-                  <ArrowUpRight className="h-4 w-4 text-gold" />
-                </Link>
-              </MagneticButton>
-            </Reveal>
-          </div>
-
-          <div className="mt-16">
-            <HomeProductPreview
-              products={featuredProducts}
-              categories={categories}
-            />
-          </div>
-        </div>
-      </section>
+      {/* 3. Pinned 3D Horizontal Product Showroom (Obsidian #071A14) */}
+      <HomeProductPreview
+        products={featuredProducts}
+        categories={categories}
+        eyebrow={t('previewEyebrow')}
+        title={t('previewTitle')}
+        body={t('previewBody')}
+      />
 
       <AnimatedDivider tone="dark" className="py-1" />
 

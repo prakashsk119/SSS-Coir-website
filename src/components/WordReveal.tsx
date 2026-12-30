@@ -7,7 +7,7 @@ export function WordReveal({
   text,
   className,
   as = 'h2',
-  once = false,
+  once = true,
 }: {
   text: string;
   className?: string;
@@ -15,10 +15,21 @@ export function WordReveal({
   once?: boolean;
 }) {
   const words = text.split(' ');
-  const Tag = as;
+  const MotionTag = as === 'h1' ? motion.h1 : as === 'h3' ? motion.h3 : motion.h2;
 
   return (
-    <Tag className={cn(className)}>
+    <MotionTag
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once, amount: 0.15 }}
+      variants={{
+        hidden: {},
+        visible: {
+          transition: { staggerChildren: 0.055 },
+        },
+      }}
+      className={cn(className)}
+    >
       {words.map((word, idx) => (
         <span
           key={`${word}-${idx}`}
@@ -26,19 +37,22 @@ export function WordReveal({
         >
           <motion.span
             className="inline-block will-change-transform"
-            initial={{ y: '105%', opacity: 0 }}
-            whileInView={{ y: '0%', opacity: 1 }}
-            viewport={{ once, amount: 0.3 }}
-            transition={{
-              duration: 0.72,
-              delay: Math.min(idx * 0.045, 0.38),
-              ease: [0.22, 1, 0.36, 1],
+            variants={{
+              hidden: { y: '102%', opacity: 0 },
+              visible: {
+                y: '0%',
+                opacity: 1,
+                transition: {
+                  duration: 0.68,
+                  ease: [0.22, 1, 0.36, 1],
+                },
+              },
             }}
           >
             {word}
           </motion.span>
         </span>
       ))}
-    </Tag>
+    </MotionTag>
   );
 }

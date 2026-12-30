@@ -62,9 +62,6 @@ export function HomeOriginGlobeSection({
 
           <div className="flex flex-col items-center lg:col-span-5">
             <GlobalGlobeCanvas />
-            <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.28em] text-gold/85">
-              Pollachi, Tamil Nadu · 10.66° N, 77.01° E
-            </p>
           </div>
         </div>
       </div>
