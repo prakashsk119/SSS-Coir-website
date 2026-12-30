@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-label="Graded Coconut Husk Chips">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F5F1E8"/>
+      <stop offset="100%" stop-color="#E2D6C1"/>
+    </linearGradient>
+    <radialGradient id="bowlOuter" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#FCFBF8"/>
+      <stop offset="70%" stop-color="#DFD6C5"/>
+      <stop offset="100%" stop-color="#BFB39D"/>
+    </radialGradient>
+    <radialGradient id="bowlInner" cx="50%" cy="55%" r="55%">
+      <stop offset="0%" stop-color="#4A2F18"/>
+      <stop offset="100%" stop-color="#29190C"/>
+    </radialGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="3"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.09"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="1200" height="900" fill="url(#bg)"/>
+  <!-- Architectural shadow -->
+  <circle cx="645" cy="495" r="295" fill="#12372A" fill-opacity="0.14"/>
+  <!-- Minimalist ceramic bowl -->
+  <circle cx="600" cy="450" r="290" fill="url(#bowlOuter)" stroke="#CFC2AC" stroke-width="2"/>
+  <circle cx="600" cy="450" r="250" fill="url(#bowlInner)"/>
+  <!-- Graded uniform coconut husk chips -->
+  <g stroke="#3A2210" stroke-opacity="0.3" stroke-width="1.5">
+    <rect x="445" y="340" width="76" height="58" rx="10" transform="rotate(-18 483 369)" fill="#A87446"/>
+    <rect x="520" y="295" width="84" height="62" rx="12" transform="rotate(14 562 326)" fill="#8B5A32"/>
+    <rect x="615" y="308" width="78" height="64" rx="10" transform="rotate(-24 654 340)" fill="#C08B57"/>
+    <rect x="678" y="372" width="74" height="58" rx="9" transform="rotate(32 715 401)" fill="#9C6A3D"/>
+    <rect x="420" y="425" width="82" height="62" rx="11" transform="rotate(22 461 456)" fill="#B5804E"/>
+    <rect x="498" y="395" width="90" height="68" rx="12" transform="rotate(-8 543 429)" fill="#966338"/>
+    <rect x="595" y="388" width="88" height="66" rx="12" transform="rotate(16 639 421)" fill="#784C28"/>
+    <rect x="665" y="445" width="84" height="60" rx="10" transform="rotate(-12 707 475)" fill="#AD7948"/>
+    <rect x="455" y="505" width="78" height="62" rx="11" transform="rotate(-26 494 536)" fill="#895931"/>
+    <rect x="536" y="476" width="92" height="70" rx="12" transform="rotate(9 582 511)" fill="#C28E5B"/>
+    <rect x="625" y="502" width="80" height="60" rx="10" transform="rotate(28 665 532)" fill="#9A683B"/>
+    <rect x="502" y="560" width="82" height="58" rx="10" transform="rotate(-10 543 589)" fill="#A97546"/>
+    <rect x="588" y="566" width="78" height="54" rx="10" transform="rotate(15 627 593)" fill="#7B4E2A"/>
+    <!-- Highlight accents -->
+    <rect x="550" y="438" width="54" height="44" rx="8" transform="rotate(-34 577 460)" fill="#C4A46B"/>
+    <rect x="468" y="458" width="46" height="38" rx="8" transform="rotate(12 491 477)" fill="#C99966"/>
+  </g>
+  <!-- Scattered accent chips beside bowl -->
+  <rect x="200" y="640" width="66" height="48" rx="9" transform="rotate(-22 233 664)" fill="#9F6D40"/>
+  <rect x="265" y="688" width="54" height="42" rx="8" transform="rotate(18 292 709)" fill="#7C502B"/>
+  <rect x="945" y="210" width="60" height="46" rx="9" transform="rotate(24 975 233)" fill="#B88452"/>
+  <rect width="1200" height="900" filter="url(#grain)" pointer-events="none"/>
+</svg>

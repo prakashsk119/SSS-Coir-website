@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-label="Natural Coir Fibre Bales">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F7F3EA"/>
+      <stop offset="100%" stop-color="#E4D7C3"/>
+    </linearGradient>
+    <linearGradient id="fib1" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0%" stop-color="#D1A66E"/>
+      <stop offset="50%" stop-color="#A16E3F"/>
+      <stop offset="100%" stop-color="#5E3A1C"/>
+    </linearGradient>
+    <linearGradient id="fib2" x1="0" y1="0" x2="1" y2="0.3">
+      <stop offset="0%" stop-color="#E0BE86"/>
+      <stop offset="50%" stop-color="#B07A49"/>
+      <stop offset="100%" stop-color="#6B4423"/>
+    </linearGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.09"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="1200" height="900" fill="url(#bg)"/>
+  <!-- Soft architectural shadow -->
+  <ellipse cx="600" cy="680" rx="420" ry="62" fill="#12372A" fill-opacity="0.14"/>
+  <!-- Sweeping natural golden coir fibre strands -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M60 540 C260 220 520 740 820 420 C950 280 1070 300 1160 360" stroke="url(#fib1)" stroke-width="58" opacity="0.9"/>
+    <path d="M40 590 C280 280 540 770 840 460 C970 320 1090 340 1180 410" stroke="url(#fib2)" stroke-width="26" opacity="0.85"/>
+    <path d="M80 500 C300 190 540 700 840 380 C970 250 1080 265 1170 325" stroke="#C4A46B" stroke-width="10" opacity="0.72"/>
+    <path d="M70 525 C280 210 510 715 800 400 C930 260 1060 285 1150 350" stroke="#4D2E14" stroke-width="5" opacity="0.65"/>
+    <path d="M90 565 C300 255 560 745 860 440 C980 315 1095 335 1180 390" stroke="#E5C893" stroke-width="6" opacity="0.7"/>
+    <path d="M55 615 C310 310 570 795 860 485 C985 355 1105 375 1190 435" stroke="#6E4624" stroke-width="8" opacity="0.55"/>
+    <path d="M120 475 C320 175 560 660 850 350 C965 225 1080 245 1165 305" stroke="#8F6137" stroke-width="7" opacity="0.5"/>
+    <path d="M140 650 C340 365 590 810 890 510 C1000 395 1100 410 1190 470" stroke="#9F6E40" stroke-width="4" opacity="0.6"/>
+  </g>
+  <!-- Woven dark-green binding ribbon around bundle center -->
+  <g transform="translate(530,455) rotate(-18)">
+    <rect x="-26" y="-88" width="52" height="176" rx="12" fill="#12372A"/>
+    <rect x="-18" y="-88" width="3" height="176" fill="#C4A46B" fill-opacity="0.7"/>
+    <rect x="15" y="-88" width="3" height="176" fill="#C4A46B" fill-opacity="0.7"/>
+  </g>
+  <rect width="1200" height="900" filter="url(#grain)" pointer-events="none"/>
+</svg>

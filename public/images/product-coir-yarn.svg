@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-label="Spun Coir Yarn and Braided Rope">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F5F1E8"/>
+      <stop offset="100%" stop-color="#E3D7C3"/>
+    </linearGradient>
+    <radialGradient id="coilShade" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#12372A" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#12372A" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.09"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="1200" height="900" fill="url(#bg)"/>
+  <ellipse cx="590" cy="610" rx="340" ry="120" fill="url(#coilShade)"/>
+  <!-- Coiled natural coir rope rings -->
+  <g fill="none" stroke-linecap="round">
+    <ellipse cx="590" cy="460" rx="290" ry="200" stroke="#6E4725" stroke-width="34"/>
+    <ellipse cx="590" cy="460" rx="290" ry="200" stroke="#A67444" stroke-width="34" stroke-dasharray="18 22"/>
+    <ellipse cx="590" cy="456" rx="236" ry="162" stroke="#855830" stroke-width="32"/>
+    <ellipse cx="590" cy="456" rx="236" ry="162" stroke="#C4945F" stroke-width="32" stroke-dasharray="16 20"/>
+    <ellipse cx="590" cy="452" rx="184" ry="126" stroke="#5A391E" stroke-width="30"/>
+    <ellipse cx="590" cy="452" rx="184" ry="126" stroke="#9B6A3B" stroke-width="30" stroke-dasharray="14 18"/>
+    <ellipse cx="590" cy="448" rx="134" ry="90" stroke="#764C27" stroke-width="26"/>
+    <ellipse cx="590" cy="448" rx="134" ry="90" stroke="#C4A46B" stroke-width="26" stroke-dasharray="12 16"/>
+    <!-- Uncoiling trailing strand -->
+    <path d="M845 555 C940 610 1010 685 1140 710" stroke="#7B502B" stroke-width="28"/>
+    <path d="M845 555 C940 610 1010 685 1140 710" stroke="#C49A64" stroke-width="28" stroke-dasharray="15 19"/>
+  </g>
+  <!-- Center negative space subtle mark -->
+  <ellipse cx="590" cy="448" rx="92" ry="60" fill="#EBE3D5"/>
+  <rect width="1200" height="900" filter="url(#grain)" pointer-events="none"/>
+</svg>

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-label="Coir Grow Bags and Slabs">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EEF3EC"/>
+      <stop offset="55%" stop-color="#E5E8DD"/>
+      <stop offset="100%" stop-color="#D7D9C9"/>
+    </linearGradient>
+    <linearGradient id="slabWhite" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FAF7F0"/>
+      <stop offset="100%" stop-color="#DDD4C3"/>
+    </linearGradient>
+    <linearGradient id="slabInner" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8B5E38"/>
+      <stop offset="100%" stop-color="#52351C"/>
+    </linearGradient>
+    <linearGradient id="leafGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#789461"/>
+      <stop offset="100%" stop-color="#12372A"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#12372A" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#12372A" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.08"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="1200" height="900" fill="url(#bg)"/>
+  <!-- Architectural greenhouse ribs -->
+  <g stroke="#12372A" stroke-opacity="0.08" stroke-width="3">
+    <line x1="200" y1="0" x2="200" y2="620"/><line x1="480" y1="0" x2="480" y2="620"/>
+    <line x1="760" y1="0" x2="760" y2="620"/><line x1="1040" y1="0" x2="1040" y2="620"/>
+  </g>
+  <rect x="0" y="600" width="1200" height="300" fill="#DDD7C8"/>
+  <line x1="0" y1="600" x2="1200" y2="600" stroke="#789461" stroke-opacity="0.25" stroke-width="2"/>
+  <ellipse cx="600" cy="650" rx="430" ry="38" fill="url(#shadow)"/>
+  <!-- Rear grow slab -->
+  <g transform="translate(80,-75) scale(0.9)">
+    <rect x="190" y="495" width="760" height="105" rx="22" fill="#E8E1D3" stroke="#C9BFA9" stroke-width="2"/>
+    <rect x="190" y="545" width="760" height="55" rx="18" fill="#12372A" fill-opacity="0.82"/>
+  </g>
+  <!-- Foreground grow slab -->
+  <rect x="150" y="495" width="900" height="145" rx="28" fill="url(#slabWhite)" stroke="#C9BFA9" stroke-width="2"/>
+  <path d="M150 568 H1050 V612 C1050 627 1037 640 1022 640 H178 C163 640 150 627 150 612 Z" fill="#12372A"/>
+  <!-- Cut planting windows showing coco peat inside -->
+  <rect x="255" y="486" width="130" height="24" rx="10" fill="url(#slabInner)"/>
+  <rect x="535" y="486" width="130" height="24" rx="10" fill="url(#slabInner)"/>
+  <rect x="815" y="486" width="130" height="24" rx="10" fill="url(#slabInner)"/>
+  <!-- Gold subtle trim line -->
+  <line x1="185" y1="568" x2="1015" y2="568" stroke="#C4A46B" stroke-width="2.5" stroke-opacity="0.85"/>
+  <!-- Botanical seedlings -->
+  <g transform="translate(320,486)">
+    <path d="M0 0 C0 -80 4 -120 0 -175" stroke="#495D3A" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M0 -95 C-42 -118 -76 -140 -90 -180 C-45 -172 -12 -145 0 -95 Z" fill="url(#leafGrad)"/>
+    <path d="M0 -115 C42 -142 74 -172 86 -210 C40 -200 10 -168 0 -115 Z" fill="#789461"/>
+    <path d="M0 -165 C-28 -195 -36 -225 -14 -250 C14 -225 18 -195 0 -165 Z" fill="#12372A"/>
+  </g>
+  <g transform="translate(600,486)">
+    <path d="M0 0 C2 -95 -2 -150 0 -220" stroke="#495D3A" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M0 -110 C-56 -138 -96 -170 -112 -218 C-56 -204 -18 -170 0 -110 Z" fill="url(#leafGrad)"/>
+    <path d="M0 -132 C54 -160 98 -194 114 -240 C56 -226 16 -188 0 -132 Z" fill="#789461"/>
+    <path d="M0 -205 C-32 -242 -36 -278 -6 -302 C22 -278 24 -240 0 -205 Z" fill="#12372A"/>
+  </g>
+  <g transform="translate(880,486)">
+    <path d="M0 0 C-2 -75 2 -115 0 -165" stroke="#495D3A" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M0 -88 C-40 -112 -72 -134 -84 -172 C-42 -162 -12 -134 0 -88 Z" fill="url(#leafGrad)"/>
+    <path d="M0 -106 C38 -132 68 -160 78 -196 C38 -188 10 -158 0 -106 Z" fill="#789461"/>
+  </g>
+  <rect width="1200" height="900" filter="url(#grain)" pointer-events="none"/>
+</svg>

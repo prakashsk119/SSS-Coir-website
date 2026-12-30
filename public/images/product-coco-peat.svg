@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-label="Compressed Coco Peat Blocks">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F5F1E8"/>
+      <stop offset="55%" stop-color="#EAE1D1"/>
+      <stop offset="100%" stop-color="#DDD0BA"/>
+    </linearGradient>
+    <linearGradient id="topFace" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#9A6B43"/>
+      <stop offset="100%" stop-color="#6F492A"/>
+    </linearGradient>
+    <linearGradient id="frontFace" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7D5230"/>
+      <stop offset="100%" stop-color="#4A2F19"/>
+    </linearGradient>
+    <linearGradient id="sideFace" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5E3D22"/>
+      <stop offset="100%" stop-color="#3A2413"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#12372A" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#12372A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="spot" cx="30%" cy="22%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0.25"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.14"/></feComponentTransfer>
+    </filter>
+    <filter id="peatGrain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="4" seed="7"/>
+      <feColorMatrix type="saturate" values="0.4"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.28"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="1200" height="900" fill="url(#bg)"/>
+  <rect width="1200" height="900" fill="url(#spot)"/>
+  <!-- Architectural stone plinth -->
+  <rect x="0" y="610" width="1200" height="290" fill="#E3D9C7"/>
+  <line x1="0" y1="610" x2="1200" y2="610" stroke="#C4A46B" stroke-opacity="0.35" stroke-width="2"/>
+  <!-- Soft studio leaf shadow -->
+  <path d="M900 -30 C780 120 710 210 610 290 C760 270 860 190 980 70 Z" fill="#12372A" fill-opacity="0.06"/>
+  <path d="M1040 40 C900 180 820 270 720 350 C880 320 990 240 1120 120 Z" fill="#12372A" fill-opacity="0.05"/>
+  <!-- Ground shadows -->
+  <ellipse cx="520" cy="658" rx="310" ry="44" fill="url(#shadow)"/>
+  <ellipse cx="875" cy="650" rx="170" ry="30" fill="url(#shadow)"/>
+  <!-- Secondary stacked block behind -->
+  <g transform="translate(80,-125) scale(0.92)">
+    <polygon points="340,420 620,350 850,425 570,505" fill="#8C603B"/>
+    <polygon points="340,420 570,505 570,618 340,525" fill="#634025"/>
+    <polygon points="570,505 850,425 850,536 570,618" fill="#462C18"/>
+  </g>
+  <!-- Hero compressed coco peat block -->
+  <g>
+    <polygon points="245,455 560,375 825,465 510,558" fill="url(#topFace)"/>
+    <polygon points="245,455 510,558 510,665 245,555" fill="url(#frontFace)"/>
+    <polygon points="510,558 825,465 825,570 510,665" fill="url(#sideFace)"/>
+    <!-- Pressed layer striations -->
+    <g stroke="#2C1B0D" stroke-opacity="0.28" stroke-width="2">
+      <line x1="245" y1="485" x2="510" y2="590"/><line x1="510" y1="590" x2="825" y2="496"/>
+      <line x1="245" y1="515" x2="510" y2="620"/><line x1="510" y1="620" x2="825" y2="526"/>
+      <line x1="245" y1="538" x2="510" y2="644"/><line x1="510" y1="644" x2="825" y2="550"/>
+    </g>
+    <!-- Gold strapping band -->
+    <polygon points="392,418 424,410 688,505 656,515" fill="#C4A46B" fill-opacity="0.88"/>
+    <polygon points="656,515 688,505 688,610 656,620" fill="#9E7E46"/>
+    <!-- Subtle texture overlay -->
+    <polygon points="245,455 560,375 825,465 510,558" fill="#000" filter="url(#peatGrain)" opacity="0.45"/>
+    <polygon points="245,455 510,558 510,665 245,555" fill="#000" filter="url(#peatGrain)" opacity="0.35"/>
+  </g>
+  <!-- Aerated hydrated coco peat mound -->
+  <g>
+    <path d="M715 650 C755 570 810 538 878 538 C945 538 1002 575 1038 650 Z" fill="#5A3A20"/>
+    <path d="M760 645 C790 582 832 552 878 552 C920 552 965 582 995 645 Z" fill="#704929" fill-opacity="0.72"/>
+    <g fill="#C4A46B" fill-opacity="0.55">
+      <circle cx="842" cy="596" r="3"/><circle cx="888" cy="578" r="2.5"/>
+      <circle cx="916" cy="614" r="3.2"/><circle cx="806" cy="624" r="2.8"/>
+      <circle cx="956" cy="626" r="2.2"/><circle cx="868" cy="620" r="2.5"/>
+    </g>
+  </g>
+  <!-- Subtle botanical line mark -->
+  <circle cx="145" cy="145" r="46" fill="none" stroke="#12372A" stroke-opacity="0.16" stroke-width="1.5"/>
+  <path d="M145 108 C166 130 166 160 145 182 C124 160 124 130 145 108 Z" fill="none" stroke="#789461" stroke-opacity="0.45" stroke-width="1.5"/>
+  <rect width="1200" height="900" filter="url(#grain)" pointer-events="none"/>
+</svg>
