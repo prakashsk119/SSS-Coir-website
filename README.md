@@ -88,8 +88,17 @@ When neither is set, `POST /api/rfq` still validates via Zod, stores the inquiry
 ## Media Assets
 
 - `public/images/about-natural-texture.jpg` is a real high-resolution macro texture photograph.
-- The remaining product and horizon artwork plates in `public/images/*.svg` are bespoke vector studio illustrations styled to the brand palette (`#12372A`, `#789461`, `#91633D`, `#F5F1E8`, `#C4A46B`) so there are zero broken images out of the box.
+- The remaining product and horizon artwork plates in `public/images/*.svg` are bespoke vector studio illustrations styled to the brand palette so there are zero broken images out of the box.
 - You can replace any product image at any time via `/admin` → **Products Catalog → Upload** (Supabase Storage `media` bucket).
+
+### Optional Photorealistic 3D GLB Models (Hero 6-Stage Journey)
+
+The homepage hero (`src/components/three/CoconutJourneyScene.tsx`) runs a continuous `500vh` scroll-controlled 6-stage transformation (complete coconut → peeling husk → fine coir fibres → coco peat particles → rectangular compression → solid coco peat block) using sculpted procedural organic geometry and custom GLSL GPU shaders. To upgrade to scanned/studio GLB assets, drop Draco-compressed files matching the manifest in `src/components/three/coconutAssets.ts`:
+
+- `public/models/coconut-whole.glb`
+- `public/models/husk-segments.glb` (6 named peel meshes: `husk_0` … `husk_5`)
+- `public/models/coconut-inner.glb`
+- `public/models/coco-peat-block.glb` (optional morph target: `compressed`)
 
 ---
 

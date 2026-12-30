@@ -232,8 +232,8 @@ export const DEFAULT_PRODUCTS: ProductItem[] = [
     description: {
       en: 'Extracted from coconut husks and cleaned for commercial consistency, natural coir fibre offers tensile resilience, breathability, and natural biodegradability across bedding, upholstery, horticultural, and yarn-spinning applications.',
     },
-    imageUrl: '/images/product-coir-fibre.svg',
-    gallery: ['/images/product-coir-fibre.svg', '/images/about-natural-texture.jpg'],
+    imageUrl: '/images/real/coir-fibre-raw.jpg',
+    gallery: ['/images/real/coir-fibre-raw.jpg', '/images/about-natural-texture.jpg'],
     specifications: [
       { label: 'Fibre Grade', value: 'Brown / bristle / mattress grades (on request)' },
       { label: 'Moisture Target', value: 'Controlled prior to baling (per order)' },

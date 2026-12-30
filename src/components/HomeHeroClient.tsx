@@ -3,20 +3,21 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowDown, ArrowUpRight, Box, ImageIcon } from 'lucide-react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { getLocalized, type SiteSettings } from '@/lib/types/cms';
 import { AmbientParticles } from './AmbientParticles';
 import { MagneticButton } from './MagneticButton';
+import { getStageIndex, JOURNEY_STAGES } from './three/coconutAssets';
 import { cn } from '@/lib/utils';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const HeroCoirScene = dynamic(
-  () => import('./three/HeroCoirScene').then((m) => m.HeroCoirScene),
+const CoconutJourneyScene = dynamic(
+  () => import('./three/CoconutJourneyScene').then((m) => m.CoconutJourneyScene),
   {
     ssr: false,
     loading: () => (
@@ -30,25 +31,44 @@ const HeroCoirScene = dynamic(
 export function HomeHeroClient({ settings }: { settings: SiteSettings }) {
   const t = useTranslations('hero');
   const locale = useLocale();
-  const wrapperRef = useRef<HTMLElement>(null);
-  const scrollProgress = useRef(0);
-  const [viewMode, setViewMode] = useState<'3d' | 'macro'>('3d');
+  const outerRef = useRef<HTMLElement>(null);
+  const progressRef = useRef(0);
 
-  const headline = getLocalized(settings.heroHeadline, locale);
-  const words = headline.split(' ');
+  const [stageIdx, setStageIdx] = useState(0);
+  const [progressPct, setProgressPct] = useState(0);
+  const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
-    const el = wrapperRef.current;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReducedMotion(mq.matches);
+    if (mq.matches) return;
+
+    const el = outerRef.current;
     if (!el) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let lastStage = 0;
+    let lastBucket = 0;
 
     const trigger = ScrollTrigger.create({
       trigger: el,
       start: 'top top',
-      end: 'bottom top',
-      scrub: 0.65,
+      end: 'bottom bottom',
+      scrub: 0.55,
       onUpdate: (self) => {
-        scrollProgress.current = self.progress;
+        const p = self.progress;
+        progressRef.current = p;
+
+        const nextStage = getStageIndex(p);
+        if (nextStage !== lastStage) {
+          lastStage = nextStage;
+          setStageIdx(nextStage);
+        }
+
+        const bucket = Math.round(p * 100);
+        if (Math.abs(bucket - lastBucket) >= 1) {
+          lastBucket = bucket;
+          setProgressPct(bucket);
+        }
       },
     });
 
@@ -57,160 +77,126 @@ export function HomeHeroClient({ settings }: { settings: SiteSettings }) {
     };
   }, []);
 
+  const activeStage = JOURNEY_STAGES[stageIdx];
+  const headingText =
+    stageIdx === 0
+      ? getLocalized(settings.heroHeadline, locale)
+      : activeStage.heading;
+  const bodyText =
+    stageIdx === 0
+      ? getLocalized(settings.heroSubheadline, locale)
+      : activeStage.body;
+
   return (
     <section
-      ref={wrapperRef}
-      className="relative flex min-h-[100svh] w-full items-center overflow-hidden bg-obsidian text-ivory"
+      ref={outerRef}
+      className={cn(
+        'relative w-full bg-obsidian text-ivory',
+        reducedMotion ? 'min-h-[100svh]' : 'h-[500vh]'
+      )}
     >
-      {/* Subtle radial emerald atmosphere */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_76%_44%,rgba(16,46,35,0.9),transparent_58%),radial-gradient(circle_at_12%_86%,rgba(128,85,54,0.16),transparent_48%)]" />
-      <AmbientParticles />
+      {/* Sticky full-screen persistent viewport — ONE canvas for all 6 stages */}
+      <div className="sticky top-0 flex h-[100svh] w-full items-center overflow-hidden bg-obsidian">
+        {/* Atmospheric emerald depth lighting */}
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_72%_48%,rgba(16,46,35,0.92),transparent_56%),radial-gradient(circle_at_12%_86%,rgba(128,85,54,0.16),transparent_48%)]" />
+        <AmbientParticles />
 
-      {/* Strict 45% Left Text / 55% Right Interactive 3D Stage */}
-      <div className="editorial-container relative z-10 w-full pb-6 pt-20 lg:pb-8 lg:pt-24">
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
-          {/* LEFT 45% */}
-          <div className="lg:col-span-5">
-            <motion.p
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-              className="eyebrow-light"
-            >
-              <span className="h-[1px] w-8 bg-gold" />
-              <span>{t('eyebrow')}</span>
-            </motion.p>
-
-            <h1 className="mt-5 font-serif font-light tracking-[-0.02em] text-ivory leading-[0.98] text-[clamp(3rem,5.2vw,5.2rem)]">
-              {words.map((word, idx) => (
-                <span
-                  key={`${word}-${idx}`}
-                  className="inline-block overflow-hidden pr-[0.22em] pb-[0.06em]"
+        <div className="editorial-container relative z-10 flex h-full w-full flex-col justify-between pb-8 pt-24 lg:pb-10 lg:pt-24">
+          {/* Strict 45% Left Text / 55% Right Persistent 3D Stage */}
+          <div className="my-auto grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
+            {/* LEFT 45% — Synchronized Stage Copy */}
+            <div className="relative z-20 lg:col-span-5">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeStage.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -16 }}
+                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  <motion.span
-                    className="inline-block"
-                    initial={{ y: '108%', opacity: 0 }}
-                    animate={{ y: '0%', opacity: 1 }}
-                    transition={{
-                      duration: 0.85,
-                      delay: 0.16 + idx * 0.055,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                  >
-                    {word}
-                  </motion.span>
-                </span>
-              ))}
-            </h1>
+                  <p className="eyebrow-light">
+                    <span className="h-[1px] w-8 bg-gold" />
+                    <span>{activeStage.eyebrow}</span>
+                  </p>
 
-            <motion.p
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.42, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-6 max-w-md text-base leading-relaxed text-sage sm:text-[1.02rem]"
-            >
-              {getLocalized(settings.heroSubheadline, locale)}
-            </motion.p>
+                  <h1 className="mt-5 font-serif font-light tracking-[-0.02em] text-ivory leading-[0.98] text-[clamp(2.8rem,5.2vw,5.25rem)]">
+                    {headingText}
+                  </h1>
 
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.56, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-8 flex flex-wrap items-center gap-3.5"
-            >
-              <MagneticButton>
-                <Link href="/products" className="btn-gold whitespace-nowrap px-6 py-3.5">
-                  <span>{getLocalized(settings.heroPrimaryCta, locale)}</span>
-                  <ArrowUpRight className="h-4 w-4" />
-                </Link>
-              </MagneticButton>
-              <MagneticButton>
-                <Link href="/contact" className="btn-outline-light whitespace-nowrap px-6 py-3.5">
-                  <span>{getLocalized(settings.heroSecondaryCta, locale)}</span>
-                </Link>
-              </MagneticButton>
-            </motion.div>
+                  <p className="mt-6 max-w-md text-sm leading-relaxed text-sage sm:text-base lg:text-[1.04rem]">
+                    {bodyText}
+                  </p>
 
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.9, delay: 0.82 }}
-              className="mt-8 hidden lg:block"
-            >
-              <a
-                href="#story"
-                className="group inline-flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.28em] text-sage transition-colors hover:text-gold"
-              >
-                <span className="relative flex h-8 w-5 items-start justify-center rounded-full border border-ivory/25 pt-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-gold animate-scroll-pulse" />
-                </span>
-                <span>{t('scroll')}</span>
-                <ArrowDown className="h-3.5 w-3.5 transition-transform group-hover:translate-y-0.5" />
-              </a>
-            </motion.div>
+                  {activeStage.showCtas && (
+                    <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                      <MagneticButton>
+                        <Link
+                          href="/products"
+                          className="btn-gold whitespace-nowrap px-6 py-3.5"
+                        >
+                          <span>{getLocalized(settings.heroPrimaryCta, locale)}</span>
+                          <ArrowUpRight className="h-4 w-4" />
+                        </Link>
+                      </MagneticButton>
+                      <MagneticButton>
+                        <Link
+                          href="/contact"
+                          className="btn-outline-light whitespace-nowrap px-6 py-3.5"
+                        >
+                          <span>{getLocalized(settings.heroSecondaryCta, locale)}</span>
+                        </Link>
+                      </MagneticButton>
+                    </div>
+                  )}
+                </motion.div>
+              </AnimatePresence>
+            </div>
+
+            {/* RIGHT 55% — Single Persistent 3D Stage with Real Coconut Photos */}
+            <div className="lg:col-span-7">
+              <div className="relative h-[42svh] w-full sm:h-[52svh] lg:h-[72svh]">
+                <CoconutJourneyScene progressRef={progressRef} />
+              </div>
+            </div>
           </div>
 
-          {/* RIGHT 55% — Preserved Interactive 3D Stage (zero overlap) */}
-          <div className="lg:col-span-7">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.97 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 1.0, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="relative aspect-[4/3.6] max-h-[68vh] w-full overflow-hidden rounded-[1.75rem] border border-gold/20 bg-[radial-gradient(circle_at_50%_40%,rgba(16,46,35,0.95),rgba(7,26,20,0.98))] shadow-luxury-dark"
+          {/* Bottom Journey Progress Bar & Scroll Cue */}
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-ivory/10 pt-4">
+            <a
+              href="#story"
+              className="group inline-flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.26em] text-sage transition-colors hover:text-gold"
             >
-              {viewMode === '3d' ? (
-                <HeroCoirScene scrollProgress={scrollProgress} />
-              ) : (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src="/images/about-natural-texture.jpg"
-                  alt="Macro natural coconut coir husk fibre texture"
-                  className="h-full w-full object-cover animate-ken-burns"
-                />
-              )}
+              <span className="relative flex h-7 w-4 items-start justify-center rounded-full border border-ivory/25 pt-1">
+                <span className="h-1 w-1 rounded-full bg-gold animate-scroll-pulse" />
+              </span>
+              <span>{stageIdx === 5 ? 'Continue scrolling' : t('scroll')}</span>
+              <ArrowDown className="h-3.5 w-3.5 transition-transform group-hover:translate-y-0.5" />
+            </a>
 
-              {/* Subtle Toggle Pill: Interactive 3D / Macro Texture */}
-              <div className="absolute right-4 top-4 z-20 inline-flex items-center gap-1 rounded-full border border-ivory/15 bg-obsidian/70 p-1 backdrop-blur-md">
-                <button
-                  type="button"
-                  onClick={() => setViewMode('3d')}
-                  className={cn(
-                    'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors',
-                    viewMode === '3d'
-                      ? 'bg-gold text-obsidian'
-                      : 'text-sage hover:text-ivory'
-                  )}
-                >
-                  <Box className="h-3 w-3" />
-                  <span>3D Model</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode('macro')}
-                  className={cn(
-                    'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors',
-                    viewMode === 'macro'
-                      ? 'bg-gold text-obsidian'
-                      : 'text-sage hover:text-ivory'
-                  )}
-                >
-                  <ImageIcon className="h-3 w-3" />
-                  <span>Texture</span>
-                </button>
+            {/* 6-Stage Minimal Chapter Indicator */}
+            <div className="flex items-center gap-4">
+              <div className="hidden items-center gap-2 sm:flex">
+                {JOURNEY_STAGES.map((s, idx) => (
+                  <span
+                    key={s.id}
+                    className={cn(
+                      'h-[2px] rounded-full transition-all duration-300',
+                      idx === stageIdx
+                        ? 'w-8 bg-gold'
+                        : idx < stageIdx
+                        ? 'w-4 bg-gold/50'
+                        : 'w-4 bg-ivory/15'
+                    )}
+                  />
+                ))}
               </div>
-
-              {/* Minimal Bottom Hint */}
-              <div className="pointer-events-none absolute inset-x-6 bottom-5 flex items-center justify-between gap-4 border-t border-ivory/10 pt-3">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-gold">
-                  {viewMode === '3d'
-                    ? 'Coconut · Husk · Fibre · Coco Peat'
-                    : 'Natural Coir Fibre · Pollachi, IN'}
-                </span>
-                <span className="hidden text-[10px] uppercase tracking-[0.2em] text-sage sm:inline">
-                  {viewMode === '3d' ? t('sceneHint') : 'Macro Studio View'}
-                </span>
-              </div>
-            </motion.div>
+              <span className="font-mono text-[11px] tracking-widest text-gold">
+                0{stageIdx + 1} / 06
+              </span>
+              <span className="hidden text-[10px] uppercase tracking-[0.2em] text-sage/80 md:inline">
+                {progressPct}%
+              </span>
+            </div>
           </div>
         </div>
       </div>

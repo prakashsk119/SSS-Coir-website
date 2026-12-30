@@ -11,12 +11,12 @@ const GALLERY_ITEMS = [
     sub: 'Macro natural material grain',
   },
   {
-    src: '/images/product-coco-peat.svg',
-    caption: 'Compressed Coco Peat Format',
-    sub: 'Export growing media block',
+    src: '/images/real/coconut-peeling.jpg',
+    caption: 'Partially Husked Mature Coconut',
+    sub: 'Natural outer husk peeling to fibre',
   },
   {
-    src: '/images/product-coir-fibre.svg',
+    src: '/images/real/coir-fibre-raw.jpg',
     caption: 'Extracted Natural Coir Fibre',
     sub: 'Prepared for industrial & yarn use',
   },
