@@ -1,16 +1,35 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { AnimatePresence, motion } from 'motion/react';
-import { AlertCircle, ArrowUpRight, CheckCircle2, Loader2 } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowUpRight,
+  CheckCircle2,
+  Loader2,
+  Paperclip,
+  Trash2,
+} from 'lucide-react';
 import {
   INCOTERMS_OPTIONS,
   UNIT_OPTIONS,
+  distributorSchema,
   rfqSchema,
 } from '@/lib/validation/rfq';
-import { getLocalized, type ProductItem } from '@/lib/types/cms';
+import {
+  getLocalized,
+  type AttachmentMeta,
+  type ProductItem,
+} from '@/lib/types/cms';
 import { cn } from '@/lib/utils';
+
+function makeIdempotencyKey() {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+  return `req-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
 
 export function RfqFormClient({
   products,
@@ -28,6 +47,8 @@ export function RfqFormClient({
         .map((p) => getLocalized(p.name, locale))
     : [];
 
+  const idempotencyRef = useRef<string>(makeIdempotencyKey());
+
   const [inquiryType, setInquiryType] = useState<'rfq' | 'distributor'>('rfq');
   const [companyName, setCompanyName] = useState('');
   const [contactName, setContactName] = useState('');
@@ -35,6 +56,9 @@ export function RfqFormClient({
   const [phone, setPhone] = useState('');
   const [country, setCountry] = useState('');
   const [destinationPort, setDestinationPort] = useState('');
+  const [regionTerritory, setRegionTerritory] = useState('');
+  const [businessType, setBusinessType] = useState('');
+  const [annualVolumeEstimate, setAnnualVolumeEstimate] = useState('');
   const [selectedProducts, setSelectedProducts] = useState<string[]>(
     initialSelection.length > 0 ? initialSelection : []
   );
@@ -45,12 +69,16 @@ export function RfqFormClient({
   const [specificationNotes, setSpecificationNotes] = useState('');
   const [sampleRequested, setSampleRequested] = useState(false);
   const [message, setMessage] = useState('');
+  const [attachments, setAttachments] = useState<AttachmentMeta[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const [privacyConsent, setPrivacyConsent] = useState(false);
   const [website, setWebsite] = useState(''); // honeypot
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [successRef, setSuccessRef] = useState<string | null>(null);
+  const [successType, setSuccessType] = useState<'rfq' | 'distributor'>('rfq');
 
   const toggleProduct = (name: string) => {
     setSelectedProducts((prev) =>
@@ -65,36 +93,95 @@ export function RfqFormClient({
       email.includes('@'),
       country.trim().length >= 2,
       selectedProducts.length > 0,
+      privacyConsent,
     ];
     return Math.round((required.filter(Boolean).length / required.length) * 100);
-  }, [companyName, contactName, email, country, selectedProducts.length]);
+  }, [companyName, contactName, email, country, selectedProducts.length, privacyConsent]);
+
+  const handleFileUpload = async (file: File) => {
+    setErrorMsg(null);
+    if (attachments.length >= 5) {
+      setErrorMsg('You can attach up to 5 files per enquiry.');
+      return;
+    }
+    setUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch('/api/attachments', { method: 'POST', body: fd });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        attachment?: AttachmentMeta;
+        error?: string;
+      };
+      if (!res.ok || !json.ok || !json.attachment) {
+        throw new Error(json.error || 'Attachment upload failed.');
+      }
+      setAttachments((prev) => [...prev, json.attachment!]);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Unable to upload attachment.'
+      );
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     setErrorMsg(null);
     setFieldErrors({});
 
-    const payload = {
-      companyName,
-      contactName,
-      email,
-      phone,
-      country,
-      destinationPort,
-      productsOfInterest: selectedProducts,
-      quantity,
-      unit,
-      incoterms,
-      packagingPreference,
-      specificationNotes,
-      sampleRequested,
-      message,
-      locale,
-      sourcePage: inquiryType === 'distributor' ? '/contact (distributor)' : '/contact',
-      website,
-    };
+    const isDist = inquiryType === 'distributor';
+    const rawPayload = isDist
+      ? {
+          companyName,
+          contactName,
+          email,
+          phone,
+          country,
+          destinationPort,
+          regionTerritory,
+          businessType,
+          annualVolumeEstimate,
+          productsOfInterest: selectedProducts,
+          packagingPreference,
+          specificationNotes,
+          message,
+          documents: attachments,
+          privacyConsent,
+          locale,
+          idempotencyKey: idempotencyRef.current,
+          website,
+        }
+      : {
+          companyName,
+          contactName,
+          email,
+          phone,
+          country,
+          destinationPort,
+          productsOfInterest: selectedProducts,
+          quantity,
+          unit,
+          incoterms,
+          packagingPreference,
+          specificationNotes,
+          sampleRequested,
+          message,
+          attachments,
+          privacyConsent,
+          locale,
+          sourcePage: '/contact',
+          idempotencyKey: idempotencyRef.current,
+          website,
+        };
 
-    const parsed = rfqSchema.safeParse(payload);
+    const parsed = isDist
+      ? distributorSchema.safeParse(rawPayload)
+      : rfqSchema.safeParse(rawPayload);
+
     if (!parsed.success) {
       const nextErrors: Record<string, string> = {};
       parsed.error.issues.forEach((issue) => {
@@ -108,7 +195,7 @@ export function RfqFormClient({
 
     setSubmitting(true);
     try {
-      const res = await fetch('/api/rfq', {
+      const res = await fetch(isDist ? '/api/distributors' : '/api/rfq', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(parsed.data),
@@ -118,13 +205,21 @@ export function RfqFormClient({
         referenceCode?: string;
         error?: string;
       };
-      if (!res.ok || !json.ok) {
-        throw new Error(json.error || 'Unable to submit inquiry right now.');
+      // Strict: NEVER show success unless server confirms DB storage succeeded
+      if (!res.ok || !json.ok || !json.referenceCode) {
+        throw new Error(
+          json.error ||
+            'Unable to save your enquiry right now. Please email info@ssscoir.com.'
+        );
       }
-      setSuccessRef(json.referenceCode || 'SSS-RFQ');
+      setSuccessType(inquiryType);
+      setSuccessRef(json.referenceCode);
+      idempotencyRef.current = makeIdempotencyKey();
     } catch (err) {
       setErrorMsg(
-        err instanceof Error ? err.message : 'Unable to submit inquiry right now.'
+        err instanceof Error
+          ? err.message
+          : 'Unable to submit enquiry right now.'
       );
     } finally {
       setSubmitting(false);
@@ -133,18 +228,28 @@ export function RfqFormClient({
 
   if (successRef) {
     return (
-      <div className="rounded-3xl border border-leaf-500/30 bg-ivory-50 p-10 text-center shadow-editorial">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-forest text-gold">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.96 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        className="rounded-3xl border border-gold/40 bg-ivory-50 p-10 text-center shadow-editorial"
+      >
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-obsidian text-gold">
           <CheckCircle2 className="h-8 w-8" />
         </div>
-        <h3 className="mt-6 font-serif text-3xl font-medium text-forest">
-          {t('successTitle')}
+        <h3 className="mt-6 font-serif text-3xl font-medium text-obsidian">
+          {successType === 'distributor'
+            ? 'Distributor registration saved.'
+            : t('successTitle')}
         </h3>
-        <p className="mx-auto mt-3 max-w-md text-sm text-forest/75">
+        <p className="mx-auto mt-3 max-w-md text-sm text-obsidian/70">
           {t('successBody')}
         </p>
-        <p className="mt-4 inline-flex rounded-full border border-gold/50 bg-gold/15 px-6 py-2 font-mono text-base font-semibold tracking-wider text-forest">
+        <p className="mt-4 inline-flex rounded-full border border-gold/60 bg-gold/15 px-6 py-2 font-mono text-base font-semibold tracking-wider text-obsidian">
           {successRef}
+        </p>
+        <p className="mt-4 text-xs text-obsidian/60">
+          Please keep this reference number for correspondence with SSS &amp; COMPANY.
         </p>
         <div className="mt-8">
           <button
@@ -155,13 +260,15 @@ export function RfqFormClient({
               setQuantity('');
               setMessage('');
               setSpecificationNotes('');
+              setAttachments([]);
+              setPrivacyConsent(false);
             }}
             className="btn-outline-dark"
           >
-            Send Another Inquiry
+            <span>Send Another Enquiry</span>
           </button>
         </div>
-      </div>
+      </motion.div>
     );
   }
 
@@ -367,6 +474,48 @@ export function RfqFormClient({
         </label>
       </div>
 
+      {/* Extra distributor fields shown only when Distributor tab is active */}
+      {inquiryType === 'distributor' && (
+        <div className="grid gap-5 sm:grid-cols-3">
+          <label className="block">
+            <span className="text-xs font-semibold uppercase tracking-wider text-forest/75">
+              Region / Territory
+            </span>
+            <input
+              type="text"
+              value={regionTerritory}
+              onChange={(e) => setRegionTerritory(e.target.value)}
+              placeholder="Market region"
+              className="field-input mt-1.5"
+            />
+          </label>
+          <label className="block">
+            <span className="text-xs font-semibold uppercase tracking-wider text-forest/75">
+              Business Type
+            </span>
+            <input
+              type="text"
+              value={businessType}
+              onChange={(e) => setBusinessType(e.target.value)}
+              placeholder="Importer, wholesaler..."
+              className="field-input mt-1.5"
+            />
+          </label>
+          <label className="block">
+            <span className="text-xs font-semibold uppercase tracking-wider text-forest/75">
+              Annual Volume Est.
+            </span>
+            <input
+              type="text"
+              value={annualVolumeEstimate}
+              onChange={(e) => setAnnualVolumeEstimate(e.target.value)}
+              placeholder="Optional estimate"
+              className="field-input mt-1.5"
+            />
+          </label>
+        </div>
+      )}
+
       {/* Product Selector Chips */}
       <div>
         <span className="text-xs font-semibold uppercase tracking-wider text-forest/75">
@@ -382,10 +531,10 @@ export function RfqFormClient({
                 type="button"
                 onClick={() => toggleProduct(label)}
                 className={cn(
-                  'rounded-full border px-3.5 py-2 text-xs font-medium transition-all',
+                  'rounded-full border px-3.5 py-2 text-xs font-medium transition-colors duration-200',
                   active
-                    ? 'border-forest bg-forest text-ivory'
-                    : 'border-forest/15 bg-ivory-50 text-forest/80 hover:border-forest'
+                    ? 'border-obsidian bg-obsidian text-ivory'
+                    : 'border-forest/15 bg-ivory-50 text-obsidian/80 hover:border-obsidian'
                 )}
               >
                 {label}
@@ -400,55 +549,57 @@ export function RfqFormClient({
         )}
       </div>
 
-      {/* Quantity, Unit, Incoterms */}
-      <div className="grid gap-5 sm:grid-cols-3">
-        <label className="block">
-          <span className="text-xs font-semibold uppercase tracking-wider text-forest/75">
-            Target Quantity
-          </span>
-          <input
-            type="text"
-            value={quantity}
-            onChange={(e) => setQuantity(e.target.value)}
-            placeholder="e.g. 1 or 25"
-            className="field-input mt-1.5"
-          />
-        </label>
+      {/* Quantity, Unit, Incoterms (RFQ mode) */}
+      {inquiryType === 'rfq' && (
+        <div className="grid gap-5 sm:grid-cols-3">
+          <label className="block">
+            <span className="text-xs font-semibold uppercase tracking-wider text-forest/75">
+              Target Quantity
+            </span>
+            <input
+              type="text"
+              value={quantity}
+              onChange={(e) => setQuantity(e.target.value)}
+              placeholder="e.g. 1 or 25"
+              className="field-input mt-1.5"
+            />
+          </label>
 
-        <label className="block">
-          <span className="text-xs font-semibold uppercase tracking-wider text-forest/75">
-            Unit
-          </span>
-          <select
-            value={unit}
-            onChange={(e) => setUnit(e.target.value)}
-            className="field-input mt-1.5"
-          >
-            {UNIT_OPTIONS.map((u) => (
-              <option key={u} value={u}>
-                {u}
-              </option>
-            ))}
-          </select>
-        </label>
+          <label className="block">
+            <span className="text-xs font-semibold uppercase tracking-wider text-forest/75">
+              Unit
+            </span>
+            <select
+              value={unit}
+              onChange={(e) => setUnit(e.target.value)}
+              className="field-input mt-1.5"
+            >
+              {UNIT_OPTIONS.map((u) => (
+                <option key={u} value={u}>
+                  {u}
+                </option>
+              ))}
+            </select>
+          </label>
 
-        <label className="block">
-          <span className="text-xs font-semibold uppercase tracking-wider text-forest/75">
-            Incoterms
-          </span>
-          <select
-            value={incoterms}
-            onChange={(e) => setIncoterms(e.target.value)}
-            className="field-input mt-1.5"
-          >
-            {INCOTERMS_OPTIONS.map((term) => (
-              <option key={term} value={term}>
-                {term}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
+          <label className="block">
+            <span className="text-xs font-semibold uppercase tracking-wider text-forest/75">
+              Incoterms
+            </span>
+            <select
+              value={incoterms}
+              onChange={(e) => setIncoterms(e.target.value)}
+              className="field-input mt-1.5"
+            >
+              {INCOTERMS_OPTIONS.map((term) => (
+                <option key={term} value={term}>
+                  {term}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      )}
 
       {/* Packaging & Specs */}
       <div className="grid gap-5 sm:grid-cols-2">
@@ -478,23 +629,71 @@ export function RfqFormClient({
         </label>
       </div>
 
-      {/* Sample Toggle */}
-      <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-forest/10 bg-ivory-50 px-4 py-3">
-        <input
-          type="checkbox"
-          checked={sampleRequested}
-          onChange={(e) => setSampleRequested(e.target.checked)}
-          className="h-4 w-4 rounded border-forest/30 accent-forest"
-        />
-        <span className="text-sm text-forest">
-          I would like to discuss product samples before placing a commercial order.
-        </span>
-      </label>
+      {/* Secure File Attachments */}
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-semibold uppercase tracking-wider text-forest/75">
+            Attachments (Optional · PDF, JPG, PNG, DOCX · max 10 MB)
+          </span>
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-forest/20 bg-ivory-50 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-obsidian hover:border-gold-600">
+            <Paperclip className="h-3.5 w-3.5" />
+            <span>{uploading ? 'Uploading...' : 'Attach File'}</span>
+            <input
+              type="file"
+              accept=".pdf,.jpg,.jpeg,.png,.webp,.docx"
+              className="hidden"
+              disabled={uploading}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) handleFileUpload(file);
+                e.target.value = '';
+              }}
+            />
+          </label>
+        </div>
+        {attachments.length > 0 && (
+          <ul className="space-y-1.5">
+            {attachments.map((att) => (
+              <li
+                key={att.path}
+                className="flex items-center justify-between rounded-xl border border-forest/10 bg-ivory-50 px-3.5 py-2 text-xs text-obsidian"
+              >
+                <span className="truncate">{att.name}</span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setAttachments((prev) => prev.filter((a) => a.path !== att.path))
+                  }
+                  className="ml-3 text-red-700 hover:opacity-80"
+                  aria-label="Remove attachment"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {/* Sample Toggle (RFQ only) */}
+      {inquiryType === 'rfq' && (
+        <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-forest/10 bg-ivory-50 px-4 py-3">
+          <input
+            type="checkbox"
+            checked={sampleRequested}
+            onChange={(e) => setSampleRequested(e.target.checked)}
+            className="h-4 w-4 rounded border-forest/30 accent-obsidian"
+          />
+          <span className="text-sm text-obsidian">
+            I would like to discuss product samples before placing a commercial order.
+          </span>
+        </label>
+      )}
 
       {/* Message */}
       <label className="block">
         <span className="text-xs font-semibold uppercase tracking-wider text-forest/75">
-          Additional Message
+          Additional Requirements
         </span>
         <textarea
           rows={4}
@@ -504,6 +703,30 @@ export function RfqFormClient({
           className="field-input mt-1.5 resize-none"
         />
       </label>
+
+      {/* Privacy Consent */}
+      <div>
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-forest/10 bg-ivory-50 px-4 py-3">
+          <input
+            type="checkbox"
+            checked={privacyConsent}
+            onChange={(e) => setPrivacyConsent(e.target.checked)}
+            className="mt-0.5 h-4 w-4 rounded border-forest/30 accent-obsidian"
+          />
+          <span className="text-xs leading-relaxed text-obsidian/75">
+            I consent to SSS &amp; COMPANY storing and reviewing this information to respond to my commercial enquiry in accordance with the{' '}
+            <a href="/privacy" className="font-semibold text-obsidian underline underline-offset-2">
+              Privacy Policy
+            </a>
+            . *
+          </span>
+        </label>
+        {fieldErrors.privacyConsent && (
+          <span className="mt-1 block text-xs text-red-700">
+            {fieldErrors.privacyConsent}
+          </span>
+        )}
+      </div>
 
       <button
         type="submit"
@@ -517,8 +740,12 @@ export function RfqFormClient({
           </>
         ) : (
           <>
-            <span>{t('submit')}</span>
-            <ArrowUpRight className="h-4 w-4 text-gold" />
+            <span>
+              {inquiryType === 'distributor'
+                ? 'Submit Distributor Registration'
+                : t('submit')}
+            </span>
+            <ArrowUpRight className="h-4 w-4" />
           </>
         )}
       </button>

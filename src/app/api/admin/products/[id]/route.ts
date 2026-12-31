@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { getAdminSession } from '@/lib/cms/auth';
+import { getAdminSession, hasRole, ROLE_GROUPS } from '@/lib/cms/auth';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
@@ -24,8 +24,8 @@ export async function PATCH(
   context: { params: Promise<{ id: string }> }
 ) {
   const session = await getAdminSession();
-  if (!session) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!hasRole(session, ROLE_GROUPS.contentOrAdmin)) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
   const { id } = await context.params;
   const parsed = patchSchema.safeParse(await request.json());
@@ -66,8 +66,8 @@ export async function DELETE(
   context: { params: Promise<{ id: string }> }
 ) {
   const session = await getAdminSession();
-  if (!session) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!hasRole(session, ROLE_GROUPS.contentOrAdmin)) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
   const { id } = await context.params;
   const supabase = createSupabaseAdminClient() || (await createSupabaseServerClient());

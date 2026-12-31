@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
-import { getAdminSession } from '@/lib/cms/auth';
+import { getAdminSession, hasRole, ROLE_GROUPS } from '@/lib/cms/auth';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
+import { writeAuditLog } from '@/lib/security/audit';
 
 const ALLOWED_TYPES = new Set([
   'image/jpeg',
@@ -9,12 +10,13 @@ const ALLOWED_TYPES = new Set([
   'image/avif',
   'image/svg+xml',
   'video/mp4',
+  'application/pdf',
 ]);
 
 export async function POST(request: Request) {
   const session = await getAdminSession();
-  if (!session) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!hasRole(session, ROLE_GROUPS.contentOrAdmin)) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
   const supabase = createSupabaseAdminClient();
@@ -27,6 +29,9 @@ export async function POST(request: Request) {
 
   const formData = await request.formData();
   const file = formData.get('file');
+  const folder = String(formData.get('folder') || 'cms').replace(/[^a-z0-9-_]/gi, '').slice(0, 40) || 'cms';
+  const altText = String(formData.get('altText') || '').slice(0, 240);
+
   if (!(file instanceof File)) {
     return NextResponse.json({ error: 'No file provided' }, { status: 400 });
   }
@@ -38,7 +43,7 @@ export async function POST(request: Request) {
   }
 
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-').toLowerCase();
-  const path = `cms/${Date.now()}-${safeName}`;
+  const path = `${folder}/${Date.now()}-${safeName}`;
   const buffer = Buffer.from(await file.arrayBuffer());
 
   const { error } = await supabase.storage.from('media').upload(path, buffer, {
@@ -51,5 +56,30 @@ export async function POST(request: Request) {
   }
 
   const { data: pub } = supabase.storage.from('media').getPublicUrl(path);
-  return NextResponse.json({ ok: true, url: pub.publicUrl, path });
+  const mediaKind = file.type.startsWith('video/')
+    ? 'video'
+    : file.type === 'application/pdf'
+    ? 'document'
+    : 'image';
+
+  await supabase.from('media_library').insert({
+    file_name: file.name,
+    storage_path: path,
+    public_url: pub.publicUrl,
+    mime_type: file.type,
+    size_bytes: file.size,
+    folder,
+    alt_text: altText || null,
+    media_kind: mediaKind,
+    uploaded_by: session!.userId,
+  });
+
+  await writeAuditLog({
+    session,
+    action: 'upload_media',
+    resourceType: 'media_library',
+    changes: { fileName: file.name, path, mediaKind },
+  });
+
+  return NextResponse.json({ ok: true, url: pub.publicUrl, path, mediaKind });
 }

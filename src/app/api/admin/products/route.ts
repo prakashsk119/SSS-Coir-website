@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { getAdminSession } from '@/lib/cms/auth';
+import { getAdminSession, hasRole, ROLE_GROUPS } from '@/lib/cms/auth';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
@@ -24,8 +24,8 @@ const productSchema = z.object({
 
 export async function GET() {
   const session = await getAdminSession();
-  if (!session) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!hasRole(session, ROLE_GROUPS.contentOrAdmin)) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
   const supabase = createSupabaseAdminClient() || (await createSupabaseServerClient());
@@ -47,8 +47,8 @@ export async function GET() {
 
 export async function POST(request: Request) {
   const session = await getAdminSession();
-  if (!session) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!hasRole(session, ROLE_GROUPS.contentOrAdmin)) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
   const parsed = productSchema.safeParse(await request.json());
